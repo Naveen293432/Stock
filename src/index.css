@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+* {
+  @apply transition-colors duration-200;
+}
+
+:root {
+  --color-bg-primary: #0a0e17;
+  --color-bg-secondary: #0f1425;
+  --color-bg-tertiary: #151d2d;
+  --color-bg-card: rgba(15, 23, 42, 0.6);
+  --color-border: rgba(71, 85, 105, 0.3);
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-tertiary: #94a3b8;
+  --color-accent-primary: #0ea5e9;
+  --color-accent-success: #10b981;
+  --color-accent-danger: #f43f5e;
+  --color-accent-warning: #f59e0b;
+  --color-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --color-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --color-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --blur-glass: blur(10px);
+}
+
+html {
+  @apply scroll-smooth;
+}
+
+body {
+  @apply bg-dark-950 text-slate-100 font-sans antialiased;
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+  @apply w-2;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-slate-900;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-700 rounded-full hover:bg-slate-600;
+}
+
+/* Selection */
+::selection {
+  @apply bg-primary-500 text-white;
+}
+
+/* Focus Ring */
+:focus-visible {
+  @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-dark-950;
+}
+
+/* Smooth transitions */
+button, a, [role="button"] {
+  @apply transition-all duration-200;
+}
+
+/* Input focus states */
+input:focus,
+textarea:focus,
+select:focus {
+  @apply ring-2 ring-primary-500/30;
+}
+
+/* Remove number input spinner */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
