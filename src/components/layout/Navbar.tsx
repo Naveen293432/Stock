@@ -18,6 +18,7 @@ interface NavbarProps {
   marketStatus?: 'open' | 'closed' | 'premarket';
   userName?: string;
   notifications?: number;
+  sidebarCollapsed?: boolean;
 }
 
 export function Navbar({
@@ -27,6 +28,7 @@ export function Navbar({
   marketStatus = 'open',
   userName = 'User',
   notifications = 0,
+  sidebarCollapsed = false,
 }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -41,15 +43,15 @@ export function Navbar({
 
   return (
     <motion.header
-      className="fixed top-0 left-0 right-0 z-30 bg-slate-900/80 backdrop-blur-xl border-b border-slate-700/30"
+      className={`fixed top-0 left-0 right-0 z-30 bg-[#0A0E17]/80 backdrop-blur-xl border-b border-white/10 transition-[padding] duration-300 ${sidebarCollapsed ? 'lg:pl-[88px]' : 'lg:pl-[296px]'}`}
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="flex items-center justify-between px-6 h-16 ml-0 lg:ml-80">
+      <div className="flex h-20 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Left: Search */}
         <motion.div
-          className="flex-1 max-w-md"
+          className="hidden flex-1 sm:block sm:max-w-md xl:max-w-xl"
           animate={{ width: isSearchFocused ? '100%' : 'auto' }}
         >
           <div className="relative">
@@ -64,16 +66,16 @@ export function Navbar({
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
               placeholder="Search stocks, assets..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all"
+              className="w-full rounded-2xl border border-white/10 bg-white/5 py-3 pl-10 pr-4 text-slate-100 placeholder-slate-500 outline-none transition-all focus:border-primary-400 focus:ring-2 focus:ring-primary-500/20"
             />
           </div>
         </motion.div>
 
         {/* Right: Controls */}
-        <div className="flex items-center gap-4 ml-6">
+        <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none sm:gap-3">
           {/* Market Status */}
           <motion.div
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-full ${status.bgColor} text-xs font-medium`}
+            className={`hidden items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs font-medium sm:flex ${status.bgColor}`}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
           >
@@ -83,7 +85,8 @@ export function Navbar({
 
           {/* Notifications */}
           <motion.button
-            className="relative p-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors"
+            className="relative rounded-2xl p-3 text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-200"
+            aria-label="Open notifications"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -100,7 +103,8 @@ export function Navbar({
           {/* Dark Mode Toggle */}
           <motion.button
             onClick={onToggleDarkMode}
-            className="p-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors"
+            className="rounded-2xl p-3 text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-200"
+            aria-label="Toggle color theme"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -114,7 +118,8 @@ export function Navbar({
 
           {/* Settings */}
           <motion.button
-            className="p-2.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors"
+            className="hidden rounded-2xl p-3 text-slate-400 transition-colors hover:bg-white/10 hover:text-slate-200 md:block"
+            aria-label="Open settings"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -123,14 +128,14 @@ export function Navbar({
 
           {/* Profile */}
           <motion.div
-            className="flex items-center gap-2 ml-4 pl-4 border-l border-slate-700"
+            className="ml-1 flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-2.5 py-2 sm:ml-2"
             whileHover={{ scale: 1.02 }}
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-accent-cyan flex items-center justify-center">
+            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-primary-400 to-accent-cyan flex items-center justify-center">
               <User className="w-4 h-4 text-white" />
             </div>
             <div className="hidden sm:flex flex-col items-start">
-              <span className="text-sm font-medium text-slate-200">{userName}</span>
+              <span className="max-w-28 truncate text-sm font-medium text-slate-200">{userName}</span>
               <span className="text-xs text-slate-500">Premium</span>
             </div>
           </motion.div>

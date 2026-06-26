@@ -35,13 +35,13 @@ const DEFAULT_WATCHLIST: WatchlistItem[] = POPULAR_STOCKS.map((symbol) => ({
 
 function App() {
   const [darkMode, setDarkMode] = useLocalStorage('darkMode', true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [watchlist, setWatchlist] = useLocalStorage<WatchlistItem[]>('watchlist', DEFAULT_WATCHLIST);
   const [alerts, setAlerts] = useLocalStorage<StockAlert[]>('alerts', []);
   const [activeTab, setActiveTab] = useState<
     'dashboard' | 'markets' | 'watchlist' | 'portfolio' | 'predictions' | 'news' | 'settings' | 'chart' | 'alerts' | 'wallet' | 'blockchain' | 'asa' | 'transactions'
   >('dashboard');
-  const [selectedStock, setSelectedStock] = useState('');
-  const [chartPeriod, setChartPeriod] = useState<'1W' | '1M' | '3M' | '1Y'>('1M');
+  const [, setSelectedStock] = useState('');
   const [alertModal, setAlertModal] = useState<{ isOpen: boolean; symbol: string; currentPrice: number }>({
     isOpen: false,
     symbol: '',
@@ -61,7 +61,7 @@ function App() {
   const [authView, setAuthView] = useState<'login' | 'register'>('login');
 
   const symbols = useMemo(() => watchlist.map(item => item.symbol), [watchlist]);
-  const { stocks, loading, error, refetch } = useStockData(symbols);
+  const { stocks, loading } = useStockData(symbols);
   const stocksBySymbol = useMemo(
     () => new Map(stocks.map((stock) => [stock.symbol, stock])),
     [stocks]
@@ -184,35 +184,37 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-dark-950">
+    <div className="app-grid min-h-screen bg-[#0A0E17] text-slate-100">
       {/* Sidebar */}
       <Sidebar
         activeTab={activeTab}
         onTabChange={setActiveTab}
         onLogout={logout}
+        onCollapsedChange={setSidebarCollapsed}
       />
 
       {/* Main Content */}
-      <div className="ml-0 lg:ml-80 min-h-screen flex flex-col">
+      <div className={`min-h-screen flex flex-col transition-[margin] duration-300 ${sidebarCollapsed ? 'lg:ml-[88px]' : 'lg:ml-[296px]'}`}>
         {/* Navbar */}
         <Navbar
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode(!darkMode)}
           onSearch={() => {}}
           marketStatus="open"
-          userName={authState.user?.username || 'User'}
+          userName={authState.user?.fullName || authState.user?.email || 'User'}
           notifications={alerts.filter(a => a.isActive).length}
+          sidebarCollapsed={sidebarCollapsed}
         />
 
         {/* Page Content */}
-        <main className="flex-1 pt-20 pb-8 px-4 lg:px-8">
+        <main className="flex-1 pt-24 pb-8 px-4 sm:px-6 lg:px-8">
           <motion.div
             key={activeTab}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="max-w-7xl mx-auto"
+            className="mx-auto max-w-[1800px]"
           >
             {/* Dashboard */}
             {activeTab === 'dashboard' && (

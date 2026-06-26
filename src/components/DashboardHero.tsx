@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { TrendingUp, TrendingDown, Zap, Brain, AlertCircle } from 'lucide-react';
+import { Activity, Brain, Radio, ShieldCheck, TrendingDown, TrendingUp, Zap } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 interface DashboardHeroProps {
   portfolioValue: number;
@@ -22,146 +23,118 @@ export function DashboardHero({
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
+      transition: { staggerChildren: 0.08, delayChildren: 0.1 },
     },
   };
 
   const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+    hidden: { opacity: 0, y: 18 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.45 } },
   };
 
   return (
-    <motion.section
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="mb-8 space-y-6"
-    >
-      {/* Main Hero Card */}
-      <motion.div
-        variants={item}
-        className="grid grid-cols-1 md:grid-cols-2 gap-6"
-      >
-        {/* Portfolio Value */}
-        <div className="card-glass p-6 group hover:border-primary-500/50 cursor-pointer transition-all duration-300">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <p className="text-slate-400 text-sm font-medium mb-2">Portfolio Value</p>
-              <h3 className="text-4xl font-bold text-white">
-                ${portfolioValue.toLocaleString('en-US', { maximumFractionDigits: 2 })}
-              </h3>
+    <motion.section variants={container} initial="hidden" animate="show" className="space-y-5">
+      <motion.div variants={item} className="card-glass overflow-hidden p-5 sm:p-6 lg:p-7">
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+          <div className="max-w-3xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent-emerald/20 bg-accent-emerald/10 px-3 py-1.5 text-xs font-semibold text-accent-emerald">
+              <Radio className="h-3.5 w-3.5" />
+              Live AI market intelligence
             </div>
-            <motion.div
-              className="p-3 rounded-lg bg-primary-500/20 group-hover:bg-primary-500/30 transition-colors"
-              whileHover={{ scale: 1.1 }}
-            >
-              <Zap className="w-6 h-6 text-primary-400" />
-            </motion.div>
+            <h1 className="text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
+              Institutional Stock Intelligence
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm text-slate-400 sm:text-base">
+              Real-time portfolio telemetry, market sentiment, risk signals, and AI prediction confidence in one command center.
+            </p>
           </div>
 
-          <div className="flex items-center gap-2 text-sm">
-            {isPositive ? (
-              <TrendingUp className="w-4 h-4 text-accent-emerald" />
-            ) : (
-              <TrendingDown className="w-4 h-4 text-accent-rose" />
-            )}
-            <span className={isPositive ? 'text-accent-emerald' : 'text-accent-rose'}>
-              {isPositive ? '+' : ''}${Math.abs(dailyPnL).toLocaleString('en-US', { maximumFractionDigits: 2 })} Today
-            </span>
-            <span className="text-slate-500">
-              ({isPositive ? '+' : ''}{dailyPnL > 0 ? '2.45' : '-1.23'}%)
-            </span>
-          </div>
-
-          <div className="mt-4 pt-4 border-t border-slate-700/30 flex items-center gap-2">
-            <div className="flex-1 h-1 bg-gradient-to-r from-accent-emerald to-primary-500 rounded-full"></div>
-            <span className="text-xs text-slate-500">+2.45% vs S&P 500</span>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[640px]">
+            <HeroMetric
+              icon={<Zap className="h-5 w-5" />}
+              label="Portfolio Value"
+              value={`$${portfolioValue.toLocaleString('en-US', { maximumFractionDigits: 2 })}`}
+              detail={`${isPositive ? '+' : '-'}$${Math.abs(dailyPnL).toLocaleString('en-US')} today`}
+              tone="cyan"
+            />
+            <HeroMetric
+              icon={isPositive ? <TrendingUp className="h-5 w-5" /> : <TrendingDown className="h-5 w-5" />}
+              label="Daily P/L"
+              value={`${isPositive ? '+' : '-'}2.45%`}
+              detail={isPositive ? 'Outperforming S&P' : 'Below benchmark'}
+              tone={isPositive ? 'emerald' : 'rose'}
+            />
+            <HeroMetric
+              icon={<Activity className="h-5 w-5" />}
+              label="Sentiment"
+              value={`${marketSentiment}%`}
+              detail="Bullish breadth"
+              tone="emerald"
+            />
+            <HeroMetric
+              icon={<Brain className="h-5 w-5" />}
+              label="AI Confidence"
+              value={`${aiConfidence}%`}
+              detail="High conviction"
+              tone="cyan"
+            />
           </div>
         </div>
 
-        {/* Daily Stats */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* Market Sentiment */}
+        <div className="market-tape mt-6 overflow-hidden rounded-2xl border border-white/10 bg-black/20">
           <motion.div
-            variants={item}
-            className="card-glass p-4 hover:border-primary-500/50 transition-all duration-300"
+            className="flex min-w-max gap-6 px-4 py-3 text-sm"
+            animate={{ x: ['0%', '-35%'] }}
+            transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
           >
-            <p className="text-slate-400 text-xs font-medium mb-3">Market Sentiment</p>
-            <div className="flex items-end justify-between">
-              <div>
-                <h4 className="text-2xl font-bold text-white">{marketSentiment}%</h4>
-                <p className="text-xs text-accent-emerald">Bullish</p>
-              </div>
-              <div className="flex gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <div
-                    key={i}
-                    className={`w-1.5 h-6 rounded-sm ${
-                      i < Math.round(marketSentiment / 20)
-                        ? 'bg-accent-emerald'
-                        : 'bg-slate-700'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
+            {[
+              [trendingStock, '+8.25%'],
+              ['AAPL', '+1.21%'],
+              ['MSFT', '+1.28%'],
+              ['TSLA', '-1.27%'],
+              ['GOLD', '+0.53%'],
+              ['ALGO', '+3.70%'],
+              ['VIX', '18.5'],
+              ['NASDAQ', '+1.62%'],
+            ].map(([symbol, change]) => (
+              <span key={`${symbol}-${change}`} className="flex items-center gap-2 text-slate-300">
+                <ShieldCheck className="h-3.5 w-3.5 text-primary-400" />
+                <strong className="text-white">{symbol}</strong>
+                <span className={change.startsWith('-') ? 'text-accent-rose' : 'text-accent-emerald'}>{change}</span>
+              </span>
+            ))}
           </motion.div>
-
-          {/* AI Confidence */}
-          <motion.div
-            variants={item}
-            className="card-glass p-4 hover:border-primary-500/50 transition-all duration-300"
-          >
-            <p className="text-slate-400 text-xs font-medium mb-3">AI Confidence</p>
-            <div className="flex items-end justify-between">
-              <div>
-                <h4 className="text-2xl font-bold text-white">{aiConfidence}%</h4>
-                <p className="text-xs text-primary-400 flex items-center gap-1">
-                  <Brain className="w-3 h-3" /> High Accuracy
-                </p>
-              </div>
-              <div className="text-right">
-                <div className="w-12 h-12 rounded-full border-2 border-primary-500 flex items-center justify-center text-sm font-bold text-primary-400">
-                  {aiConfidence}%
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
-
-      {/* Trending & Quick Stats */}
-      <motion.div
-        variants={item}
-        className="grid grid-cols-1 md:grid-cols-3 gap-4"
-      >
-        <div className="card-glass p-4 hover:border-accent-emerald/50 transition-all duration-300">
-          <p className="text-slate-400 text-xs font-medium mb-2">Top Trending</p>
-          <p className="text-2xl font-bold text-white">{trendingStock}</p>
-          <p className="text-xs text-accent-emerald mt-1">+8.25% • Most Active</p>
-        </div>
-
-        <div className="card-glass p-4 hover:border-primary-500/50 transition-all duration-300">
-          <p className="text-slate-400 text-xs font-medium mb-2">24h Volume</p>
-          <p className="text-2xl font-bold text-white">$2.4T</p>
-          <p className="text-xs text-slate-500 mt-1">+12% vs Yesterday</p>
-        </div>
-
-        <div className="card-glass p-4 hover:border-accent-rose/50 transition-all duration-300">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-slate-400 text-xs font-medium mb-2">Volatility Index</p>
-              <p className="text-2xl font-bold text-white">18.5</p>
-            </div>
-            <AlertCircle className="w-6 h-6 text-accent-amber opacity-60" />
-          </div>
-          <p className="text-xs text-slate-500 mt-1">Low - Good for Trading</p>
         </div>
       </motion.div>
     </motion.section>
+  );
+}
+
+function HeroMetric({
+  icon,
+  label,
+  value,
+  detail,
+  tone,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  detail: string;
+  tone: 'cyan' | 'emerald' | 'rose';
+}) {
+  const toneClass = {
+    cyan: 'text-primary-300 bg-primary-500/15 border-primary-400/20',
+    emerald: 'text-accent-emerald bg-accent-emerald/10 border-accent-emerald/20',
+    rose: 'text-accent-rose bg-accent-rose/10 border-accent-rose/20',
+  }[tone];
+
+  return (
+    <motion.div whileHover={{ y: -3 }} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
+      <div className={`mb-4 inline-flex rounded-2xl border p-2 ${toneClass}`}>{icon}</div>
+      <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-500">{label}</p>
+      <p className="mt-2 text-xl font-bold text-white sm:text-2xl">{value}</p>
+      <p className="mt-1 text-xs text-slate-400">{detail}</p>
+    </motion.div>
   );
 }

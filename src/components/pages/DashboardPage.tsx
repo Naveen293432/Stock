@@ -1,11 +1,13 @@
 import { motion } from 'framer-motion';
-import { Stock } from '../types/stock';
-import { DashboardHero } from '../DashboardHero';
-import { AIInsightsPanel } from '../AIInsightsPanel';
-import { WatchlistPanel } from '../WatchlistPanel';
+import { Sparkles } from 'lucide-react';
+import { Stock } from '../../types/stock';
 import { AdvancedChart } from '../AdvancedChart';
-import { PortfolioSection } from '../PortfolioSection';
+import { AdvancedStockCard } from '../AdvancedStockCard';
+import { AIInsightsPanel } from '../AIInsightsPanel';
+import { DashboardHero } from '../DashboardHero';
 import { MarketNews } from '../MarketNews';
+import { PortfolioSection } from '../PortfolioSection';
+import { WatchlistPanel } from '../WatchlistPanel';
 
 interface DashboardPageProps {
   stocks: Stock[];
@@ -22,24 +24,14 @@ export function DashboardPage({
   onRemoveFromWatchlist,
   onAddToWatchlist,
 }: DashboardPageProps) {
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+  const featuredStocks = stocks.slice(0, 6);
 
   return (
     <motion.div
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="space-y-8"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="space-y-6"
     >
-      {/* Hero Section */}
       <DashboardHero
         portfolioValue={125430}
         dailyPnL={3250}
@@ -48,63 +40,68 @@ export function DashboardPage({
         trendingStock="NVDA"
       />
 
-      {/* Main Grid: Chart + Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Advanced Chart */}
-        <motion.div className="lg:col-span-2">
-          <AdvancedChart symbol="AAPL" timeframe="1M" />
-        </motion.div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
+        <div className="space-y-6">
+          <AdvancedChart symbol={featuredStocks[0]?.symbol || 'AAPL'} timeframe="1M" />
 
-        {/* Right: AI Insights */}
-        <motion.div>
+          <section>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-xl font-black text-white">
+                  <Sparkles className="h-5 w-5 text-primary-300" />
+                  AI Ranked Opportunities
+                </h2>
+                <p className="text-sm text-slate-500">Company fundamentals, technicals, and model targets</p>
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div key={index} className="card-glass p-5">
+                    <div className="mb-4 h-12 rounded-2xl skeleton" />
+                    <div className="mb-3 h-24 rounded-2xl skeleton" />
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="h-14 rounded-2xl skeleton" />
+                      <div className="h-14 rounded-2xl skeleton" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+                {featuredStocks.map((stock) => (
+                  <AdvancedStockCard
+                    key={stock.symbol}
+                    stock={stock}
+                    isWatchlisted
+                    onAddToWatchlist={() => onAddToWatchlist?.(stock.symbol)}
+                    onRemoveFromWatchlist={() => onRemoveFromWatchlist?.(stock.symbol)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <PortfolioSection totalInvestment={85000} currentValue={125430} />
+          <MarketNews />
+        </div>
+
+        <div className="space-y-6 xl:sticky xl:top-24 xl:self-start">
           <AIInsightsPanel
             recommendation="buy"
             confidence={82}
-            symbol="AAPL"
-            name="Apple Inc."
+            symbol={featuredStocks[0]?.symbol || 'AAPL'}
+            name={featuredStocks[0]?.name || 'Apple Inc.'}
           />
-        </motion.div>
-      </div>
-
-      {/* Portfolio & News */}
-      <PortfolioSection
-        totalInvestment={85000}
-        currentValue={125430}
-      />
-
-      {/* Bottom Grid: Watchlist + News */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Watchlist */}
-        <motion.div className="lg:col-span-1">
           <WatchlistPanel
-            stocks={stocks.slice(0, 5)}
+            stocks={stocks.slice(0, 7)}
             onRemove={onRemoveFromWatchlist}
             onClickStock={onStockSelect}
-            title="Top Watchlist"
+            title="Live Watchlist"
           />
-        </motion.div>
-
-        {/* News */}
-        <motion.div className="lg:col-span-2">
-          <MarketNews />
-        </motion.div>
+        </div>
       </div>
-
-      {/* Loading State */}
-      {loading && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50"
-        >
-          <div className="card-glass p-8">
-            <div className="flex flex-col items-center gap-4">
-              <div className="w-10 h-10 rounded-full border-2 border-primary-500 border-t-transparent animate-spin" />
-              <p className="text-white font-medium">Loading market data...</p>
-            </div>
-          </div>
-        </motion.div>
-      )}
     </motion.div>
   );
 }

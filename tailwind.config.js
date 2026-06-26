@@ -164,12 +164,15 @@ export default {
       addComponents({
         // Glass morphism card
         '.card-glass': {
-          '@apply relative rounded-2xl bg-slate-900/40 backdrop-blur-md border border-slate-700/30 shadow-lg overflow-hidden': {},
+          '@apply relative rounded-2xl bg-slate-900/45 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden': {},
           '&::before': {
             'content': '""',
             '@apply absolute inset-0 rounded-2xl pointer-events-none': {},
-            'background': 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 50%)',
+            'background': 'linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 42%, rgba(6, 182, 212, 0.04) 100%)',
           },
+        },
+        '.panel-glass': {
+          '@apply rounded-2xl bg-slate-900/55 backdrop-blur-xl border border-white/10 shadow-2xl': {},
         },
         // Solid card
         '.card': {
@@ -231,4 +234,3 @@ export default {
     },
   ],
 };
-

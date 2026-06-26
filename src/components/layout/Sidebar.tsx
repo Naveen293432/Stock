@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -18,6 +18,7 @@ interface SidebarProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
   onLogout: () => void;
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 
 interface NavItem {
@@ -27,8 +28,12 @@ interface NavItem {
   badge?: number;
 }
 
-export function Sidebar({ activeTab, onTabChange, onLogout }: SidebarProps) {
+export function Sidebar({ activeTab, onTabChange, onLogout, onCollapsedChange }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useEffect(() => {
+    onCollapsedChange?.(isCollapsed);
+  }, [isCollapsed, onCollapsedChange]);
 
   const navItems: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <Home className="w-5 h-5" /> },
@@ -41,23 +46,27 @@ export function Sidebar({ activeTab, onTabChange, onLogout }: SidebarProps) {
 
   return (
     <motion.aside
-      animate={{ width: isCollapsed ? 80 : 280 }}
-      className="h-screen bg-slate-900/80 backdrop-blur-xl border-r border-slate-700/30 flex flex-col fixed left-0 top-0 z-40 overflow-hidden"
+      animate={{ width: isCollapsed ? 88 : 296 }}
+      className="hidden lg:flex h-screen bg-[#0A0E17]/82 backdrop-blur-xl border-r border-white/10 flex-col fixed left-0 top-0 z-40 overflow-hidden shadow-2xl"
     >
       {/* Logo Section */}
-      <div className="h-16 border-b border-slate-700/30 flex items-center justify-between px-4 flex-shrink-0">
+      <div className="h-20 border-b border-white/10 flex items-center justify-between px-4 flex-shrink-0">
         <motion.div
           animate={{ opacity: isCollapsed ? 0 : 1 }}
           className="flex items-center gap-2"
         >
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-400 to-accent-cyan flex items-center justify-center">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary-400 via-accent-cyan to-accent-emerald flex items-center justify-center shadow-glow">
             <LayoutDashboard className="w-6 h-6 text-white" />
           </div>
-          <span className="text-xl font-bold text-white">StockAI</span>
+          <div>
+            <span className="text-xl font-bold text-white">StockAI</span>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-slate-500">Intelligence</p>
+          </div>
         </motion.div>
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors"
+          className="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-slate-200 transition-colors"
+          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
         </button>
@@ -69,10 +78,11 @@ export function Sidebar({ activeTab, onTabChange, onLogout }: SidebarProps) {
           <motion.button
             key={item.id}
             onClick={() => onTabChange(item.id)}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group relative overflow-hidden ${
+            title={isCollapsed ? item.label : undefined}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 group relative overflow-hidden ${
               activeTab === item.id
-                ? 'bg-primary-500/20 text-primary-300 border border-primary-500/30'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                ? 'bg-primary-500/15 text-primary-200 border border-primary-400/30 shadow-glow-primary'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-white/10'
             }`}
             whileHover={{ x: 4 }}
             whileTap={{ scale: 0.98 }}
@@ -98,7 +108,7 @@ export function Sidebar({ activeTab, onTabChange, onLogout }: SidebarProps) {
             {activeTab === item.id && (
               <motion.div
                 layoutId="activeIndicator"
-                className="absolute inset-0 bg-primary-500/5 -z-10"
+                className="absolute inset-0 bg-gradient-to-r from-primary-500/12 to-accent-cyan/5 -z-10"
                 initial={false}
               />
             )}
@@ -107,10 +117,11 @@ export function Sidebar({ activeTab, onTabChange, onLogout }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-slate-700/30 p-4 space-y-2">
+      <div className="border-t border-white/10 p-4 space-y-2">
         <motion.button
           onClick={() => onTabChange('settings')}
-          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+          title={isCollapsed ? 'Settings' : undefined}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200 ${
             activeTab === 'settings'
               ? 'bg-slate-700 text-slate-200'
               : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
@@ -123,7 +134,8 @@ export function Sidebar({ activeTab, onTabChange, onLogout }: SidebarProps) {
         </motion.button>
         <motion.button
           onClick={onLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-200"
+          title={isCollapsed ? 'Logout' : undefined}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-200"
           whileHover={{ x: 4 }}
           whileTap={{ scale: 0.98 }}
         >

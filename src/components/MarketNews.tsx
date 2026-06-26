@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Newspaper, ExternalLink, TrendingUp, TrendingDown } from 'lucide-react';
+import { ExternalLink, Newspaper, TrendingDown, TrendingUp } from 'lucide-react';
 
 interface NewsItem {
   id: string;
@@ -8,7 +8,7 @@ interface NewsItem {
   source: string;
   timestamp: string;
   impact: 'positive' | 'negative' | 'neutral';
-  sentiment: number; // 0-100
+  sentiment: number;
   link?: string;
 }
 
@@ -20,174 +20,95 @@ interface MarketNewsProps {
 const mockNews: NewsItem[] = [
   {
     id: '1',
-    title: 'Apple Reports Record Q4 Earnings, Beats Expectations',
-    summary: 'Apple Inc. exceeded quarterly expectations with strong iPhone sales and services revenue growth.',
+    title: 'AI chip demand lifts semiconductor guidance',
+    summary: 'Large-cap technology names extend gains as enterprise AI infrastructure spending remains resilient.',
     source: 'Reuters',
-    timestamp: '2 hours ago',
+    timestamp: '2h ago',
     impact: 'positive',
     sentiment: 85,
     link: '#',
   },
   {
     id: '2',
-    title: 'Tech Sector Faces Regulatory Headwinds',
-    summary: 'New regulatory proposals could impact major tech companies\' profitability in Q1 2024.',
+    title: 'Rates desk prices lower volatility into close',
+    summary: 'Treasury volatility eases while growth stocks recover from early-session pressure.',
     source: 'Bloomberg',
-    timestamp: '4 hours ago',
-    impact: 'negative',
-    sentiment: 25,
+    timestamp: '4h ago',
+    impact: 'neutral',
+    sentiment: 54,
     link: '#',
   },
   {
     id: '3',
-    title: 'Market Rally Continues as Inflation Concerns Ease',
-    summary: 'Stock markets rally on expectations of slower interest rate increases from the Federal Reserve.',
-    source: 'CNBC',
-    timestamp: '6 hours ago',
-    impact: 'positive',
-    sentiment: 72,
-    link: '#',
-  },
-  {
-    id: '4',
-    title: 'Earnings Season Kicks Off with Mixed Results',
-    summary: 'Early earnings reports show diverging trends across sectors as companies navigate challenging economy.',
+    title: 'Regulatory pressure weighs on mega-cap platforms',
+    summary: 'Fresh proposals in Europe could add margin pressure to digital advertising leaders.',
     source: 'Financial Times',
-    timestamp: '8 hours ago',
-    impact: 'neutral',
-    sentiment: 50,
+    timestamp: '6h ago',
+    impact: 'negative',
+    sentiment: 28,
     link: '#',
   },
 ];
 
 export function MarketNews({ news = mockNews, title = 'Market News' }: MarketNewsProps) {
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0 },
-  };
-
-  const getImpactColors = (impact: string) => {
-    switch (impact) {
-      case 'positive':
-        return 'border-accent-emerald/30 bg-accent-emerald/5';
-      case 'negative':
-        return 'border-accent-rose/30 bg-accent-rose/5';
-      default:
-        return 'border-slate-700/30 bg-slate-800/30';
-    }
-  };
-
-  const getImpactBadge = (impact: string) => {
-    switch (impact) {
-      case 'positive':
-        return { text: 'Positive', color: 'bg-accent-emerald/20 text-accent-emerald' };
-      case 'negative':
-        return { text: 'Negative', color: 'bg-accent-rose/20 text-accent-rose' };
-      default:
-        return { text: 'Neutral', color: 'bg-slate-700/20 text-slate-400' };
-    }
-  };
-
   return (
-    <motion.section
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="space-y-6"
-    >
-      <motion.div variants={item} className="flex items-center justify-between">
+    <motion.section initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="card-glass p-5 sm:p-6">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <motion.div
-            className="p-2.5 rounded-lg bg-primary-500/20"
-            whileHover={{ scale: 1.1 }}
-          >
-            <Newspaper className="w-5 h-5 text-primary-400" />
-          </motion.div>
+          <div className="rounded-2xl border border-primary-400/20 bg-primary-500/15 p-3 text-primary-300">
+            <Newspaper className="h-5 w-5" />
+          </div>
           <div>
-            <h3 className="text-lg font-bold text-white">{title}</h3>
-            <p className="text-sm text-slate-500">Latest market updates and insights</p>
+            <h2 className="text-lg font-bold text-white">{title}</h2>
+            <p className="text-sm text-slate-500">Sentiment-scored market headlines</p>
           </div>
         </div>
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="px-4 py-2 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-medium text-sm transition-colors"
-        >
+        <button className="rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-2 text-sm font-bold text-white hover:bg-white/10">
           View All
-        </motion.button>
-      </motion.div>
+        </button>
+      </div>
 
-      <div className="space-y-4">
+      <div className="grid gap-3">
         {news.map((newsItem, index) => {
-          const badge = getImpactBadge(newsItem.impact);
+          const positive = newsItem.impact === 'positive';
+          const negative = newsItem.impact === 'negative';
 
           return (
             <motion.a
               key={newsItem.id}
-              variants={item}
               href={newsItem.link}
-              className={`block p-5 rounded-lg border transition-all duration-300 hover:border-primary-500/50 hover:shadow-lg cursor-pointer group ${getImpactColors(newsItem.impact)}`}
-              whileHover={{ x: 4 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.06 }}
+              className="group rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition-all hover:border-primary-400/30 hover:bg-white/[0.07]"
             >
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex-1">
-                  <div className="flex items-start gap-2 mb-2">
-                    <h4 className="text-base font-bold text-white group-hover:text-primary-300 transition-colors line-clamp-2">
-                      {newsItem.title}
-                    </h4>
-                    <motion.div
-                      className={`flex-shrink-0 px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${badge.color}`}
-                      animate={{ scale: [1, 1.05, 1] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                    >
-                      {newsItem.impact === 'positive' && <TrendingUp className="w-3 h-3 inline mr-1" />}
-                      {newsItem.impact === 'negative' && <TrendingDown className="w-3 h-3 inline mr-1" />}
-                      {badge.text}
-                    </motion.div>
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
+                      positive ? 'bg-accent-emerald/10 text-accent-emerald' : negative ? 'bg-accent-rose/10 text-accent-rose' : 'bg-slate-700/30 text-slate-300'
+                    }`}>
+                      {positive && <TrendingUp className="h-3 w-3" />}
+                      {negative && <TrendingDown className="h-3 w-3" />}
+                      {newsItem.impact}
+                    </span>
+                    <span className="text-xs text-slate-500">{newsItem.source} / {newsItem.timestamp}</span>
                   </div>
-                  <p className="text-sm text-slate-400 mb-3 line-clamp-2">{newsItem.summary}</p>
+                  <h3 className="text-base font-bold text-white transition-colors group-hover:text-primary-200">{newsItem.title}</h3>
                 </div>
-                <motion.div
-                  className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                  whileHover={{ scale: 1.1 }}
-                >
-                  <ExternalLink className="w-4 h-4 text-primary-400" />
-                </motion.div>
+                <ExternalLink className="h-4 w-4 shrink-0 text-slate-600 transition-colors group-hover:text-primary-300" />
               </div>
-
-              {/* Sentiment Bar */}
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+              <p className="mb-3 text-sm text-slate-400">{newsItem.summary}</p>
+              <div className="flex items-center gap-3">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
                   <motion.div
-                    className={`h-full ${
-                      newsItem.impact === 'positive'
-                        ? 'bg-accent-emerald'
-                        : newsItem.impact === 'negative'
-                        ? 'bg-accent-rose'
-                        : 'bg-slate-500'
-                    }`}
                     initial={{ width: 0 }}
                     animate={{ width: `${newsItem.sentiment}%` }}
-                    transition={{ duration: 1, ease: 'easeOut' }}
+                    transition={{ delay: 0.2, duration: 0.8 }}
+                    className={`h-full rounded-full ${positive ? 'bg-accent-emerald' : negative ? 'bg-accent-rose' : 'bg-primary-500'}`}
                   />
                 </div>
                 <span className="text-xs font-bold text-slate-400">{newsItem.sentiment}%</span>
-              </div>
-
-              {/* Footer */}
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span className="font-medium">{newsItem.source}</span>
-                <span>{newsItem.timestamp}</span>
               </div>
             </motion.a>
           );
